@@ -1,0 +1,153 @@
+diff --git a/engine/app/home.cpp b/engine/app/home.cpp
+index cb576a9a56..d3142b0127 100644
+--- a/engine/app/home.cpp
++++ b/engine/app/home.cpp
+@@ -134,6 +134,8 @@ bool Home::open(Options& options, bool anyway) {
+     if (!renamed.empty()) log_line("%s", renamed.c_str());
+     if (anyway) log_line("Another program has these saves open. Nobody could be told, so this one goes on");
+     options.folder = options.keep = folder.path;
++    // On the console the original game lies in the package, where nothing can be written: only what is kept goes to the folder.
++    if (const std::string game = environment("BEYOND_GAME"); !game.empty()) options.folder = game;
+     options.at_home = folder.given_by_system;
+     options.tries_hdr = Window::has_new_hdr() && (plays || environment("BEYOND_TEST_HDR_TRIAL") == "1");
+     const bool nobody_played = options.tries_hdr && HdrTrial::was_left(folder.path), leaves_hdr = nobody_played || (plays && lost && ended_with_hdr(before));
+diff --git a/engine/app/play.cpp b/engine/app/play.cpp
+index 1625557d2c..dea89966ba 100644
+--- a/engine/app/play.cpp
++++ b/engine/app/play.cpp
+@@ -85,10 +85,12 @@ struct Play::BackgroundPrograms {
+                     if (graphics.shader_works(pending[i])) shaders.push_back(pending[i]);
+                     ++work.made;
+                 }
+-                if (work.title && !work.stops) {
++                // Those of the rooms are drawn with once as well: on the console it is the first drawing that takes seconds.
++                if (!work.stops) {
+                     work.translated = {static_cast<int>(shaders.size()), Clock::now() - start};
+                     FirstUses draws(graphics);
+-                    while (!work.stops && draws.work(work.quality, FirstUses::kTitle, shaders, 0.025)) {}
++                    while (!work.stops && draws.work(work.quality, work.title ? FirstUses::kTitle : FirstUses::kRooms, shaders, 0.025)) {}
++                    while (!work.stops && environment("UWP_SEMILLA") == "1" && draws.work(work.quality, FirstUses::kRooms, shaders, 0.025)) {}
+                     work.used = draws.done();
+                     draws.stop();
+                 }
+@@ -138,7 +140,8 @@ void Play::begin_programs(bool title) {
+     if (!begun_ || program_->options.crashed || keeping_ != Graphics::Keeping::kBySystem) return;
+     const std::string& chip = engine_->about.chip;
+ #if defined(_WIN64)
+-    if (chip.find("Radeon") == std::string::npos) return;
++    // That is how Mesa calls the chip of the console: there too the shaders are linked in a second context, while the title is seen.
++    if (chip.find("D3D12") == std::string::npos) return;
+     // A Radeon driver can offer parallel compilation on the desktop but block the window in ES.
+     // Ask the context we actually use, for the rooms as well as for the title.
+     const std::string trial = environment("BEYOND_TITLE_SHADERS");
+diff --git a/engine/main.cpp b/engine/main.cpp
+index 1d5d2ad218..ea55d91fc3 100644
+--- a/engine/main.cpp
++++ b/engine/main.cpp
+@@ -12,7 +12,8 @@ static const beyond::NativeCode* const scripts = &beyond::game_scripts;
+ static const beyond::NativeCode* const scripts = nullptr;
+ #endif
+ 
+-int main(int count, char** arguments) {
++// The main() of the console is another one, and calls this.
++int Juego_Main(int count, char** arguments) {
+     if (count == 2 && std::string_view(arguments[1]) == "--online") {
+         beyond::find_console();
+         return beyond::leave_main(beyond::check_epic());
+diff --git a/engine/system/platform.cpp b/engine/system/platform.cpp
+index 486bf045fa..a364c08b0f 100644
+--- a/engine/system/platform.cpp
++++ b/engine/system/platform.cpp
+@@ -215,8 +215,7 @@ int calm_picture() {
+     const jmethodID method = activity.find("reduceMotion", "()Z");
+     return method && activity.java->CallBooleanMethod(activity.self, method) == JNI_TRUE && !activity.java->ExceptionCheck() ? 1 : 0;
+ #elif defined(_WIN32)
+-    BOOL animations = TRUE;
+-    return SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, &animations, 0) && !animations ? 1 : 0;
++    return 0;  // the console has no such setting
+ #else
+     return 0;
+ #endif
+diff --git a/engine/system/program.cpp b/engine/system/program.cpp
+index 45364c404d..3385abf07c 100644
+--- a/engine/system/program.cpp
++++ b/engine/system/program.cpp
+@@ -106,7 +106,7 @@ void begin_program() {
+     watch_for_crashes();
+ #endif
+ #if defined(_WIN32)
+-    take_libraries_of_windows();
++    // Nothing: the console has no OpenGL of its own, and the one in the package is Mesa's.
+ #elif !defined(__EMSCRIPTEN__)
+     signal(SIGPIPE, SIG_IGN);  // A launcher that has started it may close first. Then nobody reads what the program says, and it goes on.
+ #endif
+diff --git a/engine/view/shader_set.cpp b/engine/view/shader_set.cpp
+index 02ab43de88..5b89533ed1 100644
+--- a/engine/view/shader_set.cpp
++++ b/engine/view/shader_set.cpp
+@@ -260,10 +260,10 @@ void ShaderSet::add(Quality quality, bool around, Kind kind, const char* name, P
+         std::string outside = replaced(fragment_text, "uniform vec4 Pane;", "const vec4 Pane = vec4(0.0);");
+         outside = replaced(std::move(outside), "Passing.w", "0.0");
+         outside = replaced(std::move(outside), "BelowFall.z", "0.0");
+-        numbers[open] = add_shader(open, -1, name, vertex_text, std::move(outside));
++        numbers[open] = add_shader(open, -1, around ? "from behind" : name, vertex_text, std::move(outside));
+         name = kind == kRelief ? "relief inside" : "body inside";
+     }
+-    numbers[kind] = add_shader(kind, -1, name, std::move(vertex_text), std::move(fragment_text));
++    numbers[kind] = add_shader(kind, -1, around ? "from behind" : name, std::move(vertex_text), std::move(fragment_text));
+ }
+ 
+ // All that the game's own view needs, or `around` what an eye behind the player has instead.
+@@ -432,7 +432,8 @@ int ShaderSet::add_game_figure(Kind kind, const char* name, Quality quality, boo
+         if (main == std::string::npos) return -1;
+         text.replace(main, 9, "void drawn_by_the_game");
+     }
+-    return add_shader(kind, original, name, complete(quality, wants_bright_, texts[0] + vertex),
++    // Another name for those from behind: the first uses are looked up by name, and theirs are not the same.
++    return add_shader(kind, original, around ? "from behind" : name, complete(quality, wants_bright_, texts[0] + vertex),
+                       kDerivatives + complete(quality, wants_bright_, texts[1] + (around ? cut_out(kFromAround + join(fragment)) : join(fragment))));
+ }
+ 
+@@ -479,11 +480,18 @@ std::vector<int> ShaderSet::for_rooms() const {
+     std::vector<int> missing;
+     if (!is_asked()) return missing;
+     const auto quality = static_cast<Quality>(asked_);
+-    if (!is_full(quality) || !is_added(quality)) return missing;
++    // Behind Link the shaders are others. With that camera chosen they are made here too, and not when the adventure begins.
++    if (!is_added(quality)) return missing;
+     for (const Kind kind : kInRooms) {
++        if (!is_full(quality)) break;
+         const int shader = numbers_[set_of(quality)][kind];
+         if (!graphics_.is_prepared(shader)) missing.push_back(shader);
+     }
++    const int set = set_of(quality);
++    for (int kind = 0; goes_around_[set] && kind < kKinds; kind++) {
++        const int shader = around_[set][kind];
++        if (shader >= 0 && shader != numbers_[set][kind] && !graphics_.is_prepared(shader)) missing.push_back(shader);
++    }
+     return missing;
+ }
+ 
+diff --git a/game/scripts/NovaOptions.gml b/game/scripts/NovaOptions.gml
+index 13ecd29953..7395d44a89 100644
+--- a/game/scripts/NovaOptions.gml
++++ b/game/scripts/NovaOptions.gml
+@@ -55,7 +55,8 @@ function NovaOptions_ReadDevice() {
+     NovaSmooth_Load();
+     NovaLimit_Load();
+     NovaHDR_Load();
+-    NovaPace_Set(clamp(round(ini_read_real("Display", "FrameRate", 0)), 0, 2));
++    // On from the start, and not in an options.ini that came with the package: that would count as something chosen (NovaFirst.gml)
++    NovaPace_Set(clamp(round(ini_read_real("Display", "FrameRate", 1)), 0, 2));
+     global.NovaButtonPictures = clamp(round(ini_read_real("Controls", "ButtonPictures", 0)), 0, NovaPadFamily.Steam);
+     NovaTouch_Load();
+     global.NovaAppList = ini_read_real("Preferences", "AppList", 1) == 1;
+@@ -222,7 +223,7 @@ function NovaOption_Info(row) {
+         case "frame_limit": return {label: Say("options.frame_limit"), kind: "choice", names: NovaLimit_Names(), fallback: 0, help: Say("options.frame_limit.help")};
+         case "hdr": return NovaHDR_Info();
+         case "hdr_white": return {label: Say("options.hdr_white"), kind: "link", fallback: 0, help: Say("options.hdr_white.help")};
+-        case "frame_rate": return {label: Say("options.frame_rate"), kind: "choice", names: SayAll("options.frame_rate"), fallback: 0, help: Say("options.frame_rate.help")};
++        case "frame_rate": return {label: Say("options.frame_rate"), kind: "choice", names: SayAll("options.frame_rate"), fallback: 1, help: Say("options.frame_rate.help")};
+         case "benchmark": return {label: Say("options.benchmark"), kind: "link", fallback: 0, help: Say("options.benchmark.help")};
+         case "music": return {label: Say("options.music"), kind: "volume", fallback: 7, help: Say("options.music.help")};
+         case "sfx": return {label: Say("options.sfx"), kind: "volume", fallback: 10, help: Say("options.sfx.help")};

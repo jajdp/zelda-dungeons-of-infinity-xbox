@@ -1,0 +1,59 @@
+# Nothing that belongs to the game ever goes in here. Blocked by extension, so it cannot slip in
+# by accident, and not as a substitute for reading NOTICE.md.
+
+# the original game, and anything packed
+*.port
+*.pack
+*.zip
+*.7z
+*.rar
+
+# executables, debug info and packages
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.lib
+*.obj
+*.o
+*.a
+*.map
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.appxsym
+*.appxupload
+
+# signing certificates: yours is yours
+*.pfx
+*.p12
+*.cer
+*.snk
+*_TemporaryKey.*
+
+# saves, logs, and the shaders your console has put together (compiled code)
+*.sav
+*.log
+*.bin
+arranque*.txt
+ritmo*.txt
+salida.txt
+errores.txt
+
+# Python
+__pycache__/
+*.py[cod]
+
+# editors and OS
+.vs/
+.vscode/
+.idea/
+*.swp
+*.tmp
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Your own images for the package (docs/ASSETS.md); no game art is distributed here.
+package/Mosaicos/
