@@ -15,8 +15,9 @@ with the quality on **High** on the Series X and on **Medium** on the Series S.
 
 **On an Xbox Series X and on an Xbox Series S**, both in Developer Mode. The game comes with an automatic player, and on both consoles it
 finished the whole game, all 13 floors up to the last boss, with both cameras. Apart from that, driven from a computer with the keys of a
-keyboard: the title, the menus, the forest, the castle, four players on the same screen, and closing it and going on. **Nobody has played it
-with a controller yet.** What is tested and what is not is in [how it was verified](docs/HOW-IT-WORKS.md#how-it-was-verified).
+keyboard: the title, the menus, the forest, the castle, four players on the same screen, and closing it and going on. **And with a controller,
+on the Series S, the start of an adventure: it goes well.** What is tested and what is not is in
+[how it was verified](docs/HOW-IT-WORKS.md#how-it-was-verified).
 
 If you play it, [say here how it went](https://github.com/jajdp/zelda-dungeons-of-infinity-xbox/issues).
 

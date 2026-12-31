@@ -141,4 +141,7 @@ and three with the one behind Link: all 13 floors up to defeating the last boss,
 | Four players | On the same screen, with simulated controllers |
 | Closing it and coming back | **Continue** goes back to the start of the floor |
 
-**Not tested on the console:** a real controller, the sound heard by a person, saving by hand at a tent, and French, German and Portuguese.
+**With a controller**, one person has played the start of an adventure on the Series S, and it goes well.
+
+**Not tested on the console:** a whole adventure played by hand, the sound compared with the PC game's, saving by hand at a tent, and French,
+German and Portuguese. Nor, on the Series X, a real controller.

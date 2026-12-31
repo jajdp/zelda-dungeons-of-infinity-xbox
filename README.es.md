@@ -15,8 +15,8 @@ con la calidad **Alta** en la Series X y **Media** en la Series S.
 
 **En una Xbox Series X y en una Xbox Series S**, las dos en modo desarrollador. El juego trae un jugador automático, y en las dos consolas se
 lo pasó entero, los 13 pisos hasta el jefe final, con las dos cámaras. Aparte, manejándolo desde un ordenador con las teclas de un teclado: la
-portada, los menús, el bosque, el castillo, cuatro jugadores en la misma pantalla, y cerrarlo y seguir. **Todavía no lo ha jugado nadie con un
-mando.** Lo que está probado y lo que no, en [cómo se verificó](docs/HOW-IT-WORKS.es.md#cómo-se-verificó).
+portada, los menús, el bosque, el castillo, cuatro jugadores en la misma pantalla, y cerrarlo y seguir. **Y con un mando, en la Series S, el
+principio de una aventura: va bien.** Lo que está probado y lo que no, en [cómo se verificó](docs/HOW-IT-WORKS.es.md#cómo-se-verificó).
 
 Si lo juegas, [di aquí cómo te ha ido](https://github.com/jajdp/zelda-dungeons-of-infinity-xbox/issues).
 

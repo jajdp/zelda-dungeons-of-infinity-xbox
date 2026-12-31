@@ -139,5 +139,7 @@ detrás: los 13 pisos hasta vencer al jefe final, sin ningún error.
 | Cuatro jugadores | En la misma pantalla, con mandos simulados |
 | Cerrarlo y volver | **Continuar** vuelve al principio del piso |
 
-**Sin probar en la consola:** un mando de verdad, el sonido oído por una persona, guardar a mano en un campamento, y el francés, el alemán y el
-portugués.
+**Con un mando**, una persona ha jugado el principio de una aventura en la Series S, y va bien.
+
+**Sin probar en la consola:** una aventura entera jugada a mano, el sonido comparado con el del juego de PC, guardar a mano en un campamento, y
+el francés, el alemán y el portugués. Tampoco, en la Series X, un mando de verdad.
